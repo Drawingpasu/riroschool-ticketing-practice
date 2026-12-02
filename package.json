@@ -6,7 +6,8 @@
     "dev": "node scripts/dev.mjs",
     "build": "tsc -b && vite build",
     "db:init": "node scripts/db-init.mjs",
-    "check": "node ../_tools/check.mjs ."
+    "check": "node ../_tools/check.mjs .",
+    "build:html": "vite build --config vite.single.config.ts && node scripts/copy-html.mjs"
   },
   "dependencies": {
     "hono": "^4.10.2",
@@ -24,6 +25,7 @@
     "tailwindcss": "^4.1.13",
     "typescript": "^5.9.2",
     "vite": "^7.1.5",
+    "vite-plugin-singlefile": "^2.3.4",
     "wrangler": "^4.149.0"
   }
 }

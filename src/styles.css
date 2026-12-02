@@ -23,7 +23,7 @@
 @theme static {
   /* --- families ------------------------------------------------------------------ */
   --font-body: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
-  --font-display: var(--font-body);
+  --font-display: "Black Han Sans", var(--font-body);
   --font-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --font-sans: var(--font-body);
 
@@ -300,3 +300,7 @@ a, button, [role="button"], summary { transition: color 0.18s, background-color 
   .owner-fade { animation: owner-fade-in 0.2s ease-out; }
   @media (min-width: 900px) { .owner-sheet { animation-name: owner-panel-in; } }
 }
+
+/* 리로스쿨 모의 화면 */
+.riro { font-family: Pretendard, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; letter-spacing: -0.2px; }
+.riro .tbl-font table, .riro table.tbl-font { font-family: "맑은 고딕", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; }
