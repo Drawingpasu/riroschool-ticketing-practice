@@ -15,6 +15,7 @@ type Session = {
   saved: boolean;
 };
 const SKEY = "riro-sim-session-v2";
+const SCROLL_KEY = "riro-sim-scroll";
 
 function clockMs(str: string) {
   const [h = 0, m = 0, sec = 0] = str.split(":").map(Number);
@@ -75,8 +76,21 @@ export default function Practice() {
 
 
   // 페이지 한 번 불러오기 (새로고침 · 글 이동 · 제출 후)
-  const load = useCallback(() => {
+  // 실제 리로스쿨처럼 새로고침해도 스크롤 위치가 남는다. 다른 글로 옮길 때만 맨 위로.
+  const scrollReady = useRef(false);
+  useEffect(() => {
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    const onScroll = () => {
+      if (scrollReady.current) sessionStorage.setItem(SCROLL_KEY, String(window.scrollY));
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const load = useCallback((toTop = false) => {
     window.clearTimeout(loadTimer.current);
+    scrollReady.current = false;
+    if (toTop) sessionStorage.setItem(SCROLL_KEY, "0");
     const t0 = Date.now() - sess.openAt;
     setPhase({ kind: "loading" });
     setAnswers({});
@@ -84,8 +98,12 @@ export default function Practice() {
     const delay = sampleRefresh(s, t0);
     loadTimer.current = window.setTimeout(() => {
       const served = t0 + delay / 2;
-      setPhase(isError(s, served) ? { kind: "error" } : { kind: "page", servedAt: served });
-      window.scrollTo(0, 0);
+      const err = isError(s, served);
+      setPhase(err ? { kind: "error" } : { kind: "page", servedAt: served });
+      if (!err) requestAnimationFrame(() => {
+        window.scrollTo(0, Number(sessionStorage.getItem(SCROLL_KEY)) || 0);
+        scrollReady.current = true;
+      });
     }, delay);
   }, [s, sess.openAt]);
 
@@ -181,6 +199,7 @@ export default function Practice() {
 
   const restart = () => {
     const ns = newSession(s);
+    sessionStorage.setItem(SCROLL_KEY, "0");
     sessionStorage.setItem(SKEY, JSON.stringify(ns));
     setSummary(false);
     setSess(ns);
@@ -243,7 +262,7 @@ export default function Practice() {
               mine={sess.mine}
               onOpen={(id) => {
                 setSess((p) => ({ ...p, post: id }));
-                load();
+                load(true);
               }}
             />
             <div className="mt-20 mb-10 flex justify-center items-center gap-2 font-bold text-[18px]">
