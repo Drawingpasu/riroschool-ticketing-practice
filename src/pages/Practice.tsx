@@ -44,7 +44,7 @@ const pad = (n: number) => String(Math.floor(n)).padStart(2, "0");
 function clock(ms: number, tenth = false) {
   const d = ((ms % 86400_000) + 86400_000) % 86400_000;
   const base = `${pad(d / 3600_000)}:${pad((d / 60_000) % 60)}:${pad((d / 1000) % 60)}`;
-  return tenth ? `${base}.${Math.floor((d % 1000) / 100)}` : base;
+  return tenth ? `${base}.${String(Math.floor(d % 1000)).padStart(3, "0")}` : base;
 }
 const sec = (ms: number) => `${ms >= 0 ? "+" : "−"}${(Math.abs(ms) / 1000).toFixed(3)}초`;
 
@@ -70,14 +70,9 @@ export default function Practice() {
   const [answers, setAnswers] = useState<Record<number, string>>({});
   const [summary, setSummary] = useState(false);
   const [toast, setToast] = useState<{ text: string; key: number } | null>(null);
-  const [, setTick] = useState(0);
   const loadTimer = useRef<number | undefined>(undefined);
   const nativeOk = useRef(s.nativeDialogs);
 
-  useEffect(() => {
-    const iv = setInterval(() => setTick((x) => x + 1), 100);
-    return () => clearInterval(iv);
-  }, []);
 
   // 페이지 한 번 불러오기 (새로고침 · 글 이동 · 제출 후)
   const load = useCallback(() => {
@@ -212,7 +207,6 @@ export default function Practice() {
     setSummary(true);
   };
 
-  const t = now();
   const shownCount = (c: Club, at: number) => {
     if (at < 0) return 0;
     const m = sess.mine[c.id] && sess.mine[c.id].at <= at ? 1 : 0;
@@ -260,7 +254,7 @@ export default function Practice() {
       </div>
       <BottomBar />
       {toast && <Toast key={toast.key} text={toast.text} onDone={() => setToast(null)} />}
-      <Hud s={s} t={t} onRestart={restart} onFinish={finish} />
+      <Hud s={s} openAt={sess.openAt} onRestart={restart} onFinish={finish} />
 
       {dialog && (
         <FakeDialog
@@ -636,7 +630,18 @@ function ErrorPage() {
 }
 
 // ── 연습용 시계 (실제 화면에는 없음)
-function Hud({ s, t, onRestart, onFinish }: { s: Settings; t: number; onRestart: () => void; onFinish: () => void }) {
+function Hud({ s, openAt, onRestart, onFinish }: { s: Settings; openAt: number; onRestart: () => void; onFinish: () => void }) {
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    let raf = 0;
+    const loop = () => {
+      setTick((x) => x + 1);
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+  const t = Date.now() - openAt;
   const local = clockMs(s.openClock) + t + s.clockOffset * 1000;
   return (
     <div className="fixed top-3 right-3 z-40 flex items-center gap-3 bg-[#20252c]/90 text-white rounded-lg pl-4 pr-2 py-2 shadow-lg text-[13px]">
@@ -648,7 +653,7 @@ function Hud({ s, t, onRestart, onFinish }: { s: Settings; t: number; onRestart:
           </div>
           <div className="leading-tight text-[#c9d2dc]">
             <div className="text-[10px] text-[#8b97a5]">{s.openClock} 오픈</div>
-            {t < 0 ? <b className="text-[#ffd166] tabular-nums">{(-t / 1000).toFixed(1)}초 남음</b> : <b className="text-[#7ee2a8]">열림</b>}
+            {t < 0 ? <b className="text-[#ffd166] tabular-nums">{(-t / 1000).toFixed(3)}초 남음</b> : <b className="text-[#7ee2a8]">열림</b>}
           </div>
         </>
       )}
@@ -764,7 +769,7 @@ function Summary({ s, sess, onClose, onAgain, onSettings }: {
             return (
               <li key={c.id} className="py-1.5 flex gap-2">
                 <span className="flex-1 truncate">{c.name}</span>
-                <span className="tabular-nums text-[#555]">{f != null ? `오픈 후 ${(f / 1000).toFixed(2)}초` : `안 참 (${tl.fills.length}/${c.cap})`}</span>
+                <span className="tabular-nums text-[#555]">{f != null ? `오픈 후 ${(f / 1000).toFixed(3)}초` : `안 참 (${tl.fills.length}/${c.cap})`}</span>
               </li>
             );
           })}

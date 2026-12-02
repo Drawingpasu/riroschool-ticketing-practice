@@ -34,9 +34,8 @@ export default function Home() {
       <header className="bg-[#16202b] text-white">
         <div className="mx-auto max-w-6xl px-4 pt-10 pb-8 sm:pt-14 sm:pb-10 grid gap-8 lg:grid-cols-[1.1fr_1fr] items-end">
           <div>
-            <p className="text-[#9fb2c8] text-sm">리로스쿨 선착순 신청 연습실</p>
-            <h1 className="mt-2 font-display text-[40px] sm:text-[56px] leading-[1.05] tracking-[-0.02em]">
-              18:00:00,<br />그 1초를 연습해요
+            <h1 className="font-bold text-[40px] sm:text-[56px] leading-[1.15] tracking-[-0.03em]">
+              리로스쿨<br />티켓팅 연습 사이트
             </h1>
             <p className="mt-4 text-[#c5d0dc] leading-[1.75] max-w-md">
               축제가 얼마나 인기인지, 서버가 얼마나 버벅이는지 정해 두고 가상의 친구들과 진짜처럼 겨뤄 보세요. 새로고침은 진짜처럼 F5로 해요. 컴퓨터용이에요.
